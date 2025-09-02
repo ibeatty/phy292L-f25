@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>PHY 292L F'25 Lab 02</title>
+    <meta charset="utf-8">
+    <style>
+      @import url(https://fonts.googleapis.com/css?family=Yanone+Kaffeesatz);
+      @import url(https://fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic);
+      @import url(https://fonts.googleapis.com/css?family=Ubuntu+Mono:400,700,400italic);
+
+      body { font-family: 'Avenir Next'; }
+      h1, h2, h3 {
+        font-family: 'Yanone Kaffeesatz';
+        font-weight: normal;
+      }
+      h2, h3, h4 {
+        margin-bottom: 0px;
+      }
+      blockquote {
+        border-style: none none none solid;
+        border-width: 6px;
+        border-color: #999999;
+        padding-left: 12px;
+        margin-left: 12px;
+      }
+      .remark-code, .remark-inline-code { font-family: 'Ubuntu Mono'; }
+
+      /* cribbed from remarkjs.com demo for dark theme */
+      .inverse {
+        background: #000000;
+        /* background: #272822; */
+        color: #f3f3f3;
+        text-shadow: 0 0 20px #333;
+      }
+      .inverse h1, .inverse h2 {
+        color: #f3f3f3;
+        line-height: 0.8em;
+      }
+
+      /* li {
+        margin-bottom: 0px;
+        margin-top: 0px;
+      } */
+
+      li li {
+        margin-bottom: 3px;
+        margin-top: 0px;
+      }
+
+      .emph {
+        color: #ffcc00;
+        font-weight: bold;
+      }
+      .emph2 {
+        color: #ff0000;
+        font-weight: bold;
+      }
+      .img-white-background {
+        background-color: #FFFFFF;
+        padding: 10px;
+        border-radius: 5px;
+      }
+
+    </style>
+  </head>
+  <body>
+    <textarea id="source">
+
+class: inverse
+layout: true
+---
+class: center, middle
+
+<hr />
+
+# Unit 1: Light & Seeing
+
+## .emph[Lab 02: Lenses & Illusions]
+
+Wed Aug 26 + Thu Aug 27
+
+<hr />
+
+---
+## Administrivia
+<hr/>
+
+.center[.emph[<span style="font-size: 240px;">?</span>]]
+
+<hr/>
+
+---
+## Ray Rules A: Light as Rays
+<hr/>
+
+.emph[A1) Rays:] We can represent light as ***rays*** that travel in straight lines* through vacuum, air, or transparent materials.
+
+.emph[A2) Sources:] Every point on a luminous or illuminated object (called a *source*) sends out an infinite* number of rays, traveling in all directions.
+
+.emph[A3) Seeing:] We “see” a source point when rays originating from it pass through the pupil(s) of our eye(s).
+
+  - At any moment, the entire visual scene we perceive is a mental construction from all the calculated image points of all the source points sending rays to our eyes.
+
+.emph[A4) Energy:] Rays carry **energy and momentum** that they transfer to whatever absorbs them.
+
+<hr/>
+
+---
+## Ray Rules A (continued)
+<hr/>
+
+.emph[A5) Speed:] All light rays travel through vacuum at a **constant, universal speed** of precisely 299,792,458 m/s (very nearly $3 \times 10^8$ m/s). 
+
+.emph[A6) Slowing:] Light travels more slowly through transparent matter, with the speed depending upon the density and composition of the medium: About 0.01% slower through air, 25% slower through pure water, and 33% slower through “crown glass”.
+
+.emph[A7) Color:] Rays have a property called *wavelength** that determines what color the light will appear appear to us.
+
+  - Light that appears “white” is a mix of multiple colors of light.
+
+  - Combining different amounts of various colors of light produce different apparent colors of the combined results.
+
+  - Some “wavelengths” of light are not detectable at all by our eyes.
+
+<hr/>
+
+---
+## Ray Rules B: Interaction of Rays with Matter
+<hr/>
+
+.emph[B1) Opacity:] Materials can be *opaque*, meaning that light rays do not pass through it; *transparent*, meaning that light rays pass through them; or *translucent*, meaning that they allow some rays to proceed (as a transparent material would) and absorb or scatter others (as an opaque material would).
+
+  - As light travels farther and farther through a translucent material, more gets absorbed or scattered and less continues.
+  
+  - A sufficiently thick piece of translucent material is effectively opaque, and a sufficiently thin piece is effectively transparent.
+
+.emph[B2) Striking a surface:] When a ray strikes an opaque surface, one of three things can happen: it can be *absorbed*, *scattered*, or *reflected*. How likely each of these three outcomes is depends upon the properties of the object’s surface.
+
+.emph[B3) Absorption:] When a ray is *absorbed*, it disappears, and its energy is transferred to the object.
+
+  - Surfaces that absorb a larger fraction of rays striking them appear *darker*.
+
+<hr/>
+
+---
+## Ray Rules B (continued)
+<hr/>
+
+.emph[B4) Scattering:] When a ray is *scattered*, it bounces off in a random direction. This has the effect of causing the scattering object to act like an illuminated source.
+
+  - Surfaces that appear *colored* are more likely to scatter some colors of light than others.
+
+.emph[B5) Fluorescence:] Scattering is actually the absorption and re-emission of rays. Some materials can absorb rays of one wavelength and emit the energy as rays of one or more other wavelengths, which has the effect of changing the color of scattered light.
+
+  - Some materials even hold the energy and gradually release it in the new color(s) over time, causing “glow in the dark” behavior.
+
+.emph[B6) Reflection:] When a ray is *reflected*, it obeys the *law of reflection*: It bounces away at the same angle as it arrived at, on the opposite side of a line normal (perpendicular) to the surface at the point of incidence.
+
+  - Objects that reflect a large fraction of the rays striking them appear *shiny*. A surface that reflects nearly all rays is a *mirror*.
+
+<hr />
+
+---
+## Ray Rules B (continued)
+<hr/>
+
+.emph[B7) Refraction:] When a ray crosses an interface from one transparent medium to a different one, it can either reflect (as from a shiny opaque surface) or *refract*, meaning that it continues into the new medium with an altered direction.
+
+  - The incoming and outgoing directions are related by *Snell’s law of refraction*,
+  
+    `$$ n_1 \sin(\theta_1) = n_2 \sin(\theta_2) $$`
+
+  where `\( n_1 \)` and `\( n_2 \)` are properties of the two media called “indices of refraction”, and angles are measured relative to a line normal to the interface.
+
+  - The speed of light through a transparent material is related to its index of refraction `\( n \)` (in Snell’s law) by `\( n = v_\text{vacuum} / v_\text{material} \)`.
+
+  - The index of refraction is 1 for vacuum, and a hair larger than 1 for air.
+
+<hr />
+
+---
+## Ray Rules B (continued)
+<hr/>
+
+.emph[B8) Total internal reflection:] When a ray travels from one transparent medium into another that has a lower index of refraction, Snell’s law will have no solutions for sufficiently large angles of incidence (i.e., far from perpendicular). Rays arriving at these angles will not refract at all, but must reflect, a phenomenon called *total internal reflection*.
+
+  - If `\( n_1 > n_2 \)`, the specific angle `\( \theta_1 \)` that makes `\( \theta_2 = 90^\circ \)` is called the *critical angle* for the interface. Total internal reflection will occur for any `\( \theta_1 \)` greater than this.
+
+<hr />
+
+---
+class: center, middle
+
+## .emph[exploration 6:<br/><br/>dispersion]
+
+---
+class: middle, center
+
+<img src="Lab%2002%20Slide%20Images/prism.jpg" width="100%" />
+
+---
+## Ray Rules B (continued)
+<hr/>
+
+--
+
+.emph[B9) Dispersion:] In some transparent materials, different wavelengths (colors) of light travel at slightly different speeds. This is called *dispersion*.
+
+  - This means that for materials in which the speed of light depends upon wavelength, different colors of light will refract different amounts, and white light will “split”.
+
+<hr />
+
+---
+class: middle, center
+
+<img src="Lab%2002%20Slide%20Images/rainbow_over_Colorado_river.jpg" width="100%" />
+
+---
+class: center, middle
+
+## .emph2[demo: raindrop]
+
+---
+class: center, middle
+
+## .emph[exploration 7:<br/><br/>sphere reflection & refraction]
+
+---
+## Rainbow ingredient 1: ray paths
+<hr/>
+
+<img src="Lab%2002%20Slide%20Images/rays_through_droplet.jpg" width="100%" />
+
+---
+class: center, middle
+
+## .emph[exploration 8:<br/><br/>the caustic]
+
+---
+## Rainbow ingredient 2: The _Caustic_
+<hr/>
+
+<img src="Lab%2002%20Slide%20Images/caustic_diagram.png" width="100%" />
+
+---
+## Rainbow ingredient 3: Dispersion
+<hr/>
+
+<img src="Lab%2002%20Slide%20Images/both_rainbow_paths.gif" width="100%" class="img-white-background" />
+
+---
+## The double rainbow
+<hr/>
+
+<img src="Lab%2002%20Slide%20Images/seeing_two_rainbows.gif" width="100%" class="img-white-background" />
+
+---
+class: middle, center
+
+<img src="Lab%2002%20Slide%20Images/rainbow_over_Colorado_river.jpg" width="100%" />
+
+---
+class: center, middle
+
+## .emph2[demo: the frog]
+
+---
+## Ray Rules C: Images and Illusions
+<hr/>
+
+.emph[C1) Locating:] We “see” each point of a source object at the location that the rays from it appear to be spreading out from, based on their directions when they reach our eyes, a camera, or other visual detector. (Our brains use additional contextual clues to refine this perception.) We call this location the *image point* of the original *source point*.
+
+  - At any moment, the entire visual scene we perceive is a mental construction from all the calculated image points of all the source points sending rays to our eyes.
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph2[self-demo: straw illusion]
+
+---
+## Ray Rules C (continued)
+<hr/>
+
+.emph[C2) Illusions:] If reflection or refraction alters the rays’ directions of travel after they leave a source point, we can perceive its image point to be somewhere other than the actual source point (cf. rule A3). This is an *illusion*.
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph[exploration 9:<br/><br/>a simple illusion]
+
+---
+## Ray Rules C (continued)
+<hr/>
+
+.emph[C3) Ray tracing:] When an object is viewed through a mirror or refracting surface, we can figure out where its image will appear to be by using the laws of reflection and/or refraction to trace the paths of multiple rays from the source point to the observer, and then “project back” where the rays would have to originate from in order to reach the observer with the same direction and spread without any reflection or refraction.
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph[exploration 10:<br/><br/>mirror reflection]
+
+---
+## Ray Rules C (continued)
+<hr/>
+
+.emph[C4) Plane mirrors:] For a plane mirror (only), there’s a shortcut: To all observers who can see it at all, the image will appear in the same place: as far behind the mirror as the source is in front of it, along a line perpendicular to the mirror plane, and of equal apparent size.
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph[exploration 11:<br/><br/>the corner reflector]
+
+---
+class: center, middle
+
+(Show the corner reflector Keynote deck.)
+
+---
+class: center, middle
+
+## .emph[exploration 12:<br/><br/>apparent depth]
+
+---
+class: middle, center
+
+<img src="Lab%2002%20Slide%20Images/cat_and_fish.jpg" width="100%" />
+
+---
+## Ray Rules C (continued)
+<hr/>
+
+.emph[C4) Apparent depth:] For a planar interface between two transparent media, an observer looking across the interface at an object on the other side will see the object as either closer or farther depending on the relative indices of refraction of the media.
+
+- If the line of sight is oblique to the interface, the source will also appear to be offset sideways.
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph2[demonstrations:<br/><br/>lenses]
+
+---
+class: center, middle
+
+(Show the lenses Keynote deck.)
+
+---
+## Ray Rules D: Lenses and Principal Rays
+<hr/>
+
+.emph[D1) Lenses:]  A *lens* is a thin piece of transparent material with curved faces, such that light rays passing through different parts of the lens are refracted by different amounts upon entering and then exiting, with the effect that a source object can appear to have a different location, size and/or orientation when viewed through the lens.
+
+<hr/>
+
+---
+## Ray Rules D (continued)
+<hr/>
+
+.emph[D2) Converging lenses:] A lens that is thicker in the middle than the edges (i.e., convex faces) is *converging*. A thin converging lens with spherical faces bends light such that all rays entering entering the lens from one side and parallel to the lens axis will be refracted so that they pass almost exactly through one specific point on the opposite side of the lens, called the *focal point* of the lens.
+
+- The distance between the lens’ center and its focal point is called the lens’ *focal length*.
+
+- This is an approximation that assumes a “negligibly thin” lens. The thicker the lens is, the less exact the meeting point is; this is called *spherical aberration*.
+
+- By symmetry, rays that reach a converging lens coming from the direction of the focal point on the “upstream” side of the lens will be refracted to come out parallel to the lens axis on the “downstream” side.
+
+<hr/>
+
+---
+## Ray Rules D (continued)
+<hr/>
+
+.emph[D3) Diverging lenses:] A lens that is thinner in the middle than the edges (i.e., concave faces) is *diverging*. A thin diverging lens with spherical faces bends light such that all rays entering entering the lens from one side and parallel to the lens axis will be refracted so that they spread outwards as if they had all originated at one point on the upstream side of the lens, also called the *focal point*.
+
+- The distance between the lens’ center and its focal point is called the lens’ *focal length*, except that (by convention) we define a diverging lens’ focal length to be negative.
+
+- This is also an approximation assuming a “negligibly thin” lens.
+
+- By symmetry, rays that reach a diverging lens heading towards its downstream-side focal point will be refracted to come out parallel to the lens axis on the “downstream” side.
+
+<hr/>
+
+---
+## Ray Rules D (continued)
+<hr/>
+
+.emph[D4) Image points:] When rays spreading out from one source point pass through a lens, they will (with a few exceptions) be bent so that, depending on the type and focal length of the lens and the position of the source, one of two things happens:
+
+- The rays can all converge to, pass through, and then spread out again from an *image point* on the downstream side of the lens (not necessarily at the focal point). We call this a *real image*.
+
+- The rays can all diverge outwards, spreading out as if they had originated from an *image point* on the upstream side of the lens (not necessarily the focal point). We call this a *virtual image*.
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph2[demonstration:<br/><br/>curved mirrors]
+
+---
+## Ray Rules D (continued)
+<hr/>
+
+.emph[D6) Curved mirrors:] Spherically curved mirrors behave very similarly to spherical lenses, and can be analyzed in analogous ways. Concave mirrors behave like converging lenses, and convex mirrors behave like diverging lenses. The primary difference is that instead of coming out the “downstream” side of a lens, mirrors send rays back in the “upstream” direction that they came from.
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph[exploration 13:<br/><br/>image formation by a lens]
+
+---
+## Ray Rules E: Images and Projection
+<hr/>
+
+.emph[E1) Images:] The collection of all image points from all the source points on a source object forms the *image* of the object.
+
+  - Usually, we can determine the position, size, and orientation of the image by figuring out where the image points of its ends are.
+
+  - Finding the image point of just one end of the source is often sufficient, since source points the same distance from the lens will create image points that are the same distance from the lens.
+
+--
+
+.emph[E2) Seeing an image:] If a person (or device) looks at a source object through the lens, so that rays from the source pass through the lens and then reach their eyes, they will “see” the object as having the location, size, and orientation of the image.
+
+  - If the image is .emph[real], the object will appear to be closer to them than the lens (i.e., floating in front of the lens from their point of view).
+
+  - If the image is .emph[virtual], the object will appear to be farther from them than the lens (i.e., behind the lens from their point of view).
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph[exploration 14:<br/><br/>projection]
+
+---
+## Ray Rules E (continued)
+<hr/>
+
+.emph[E3) Projection:] If a white surface or translucent sheet is placed at the location of a real image, a picture of the source object will appear “projected” onto it.
+
+  - If the surface is moved away from that exact location, the picture will appear to get blurry and “out of focus”.
+
+  - A virtual image cannot be projected onto a screen, because the rays do not actually pass through that location in space.
+
+<hr/>
+
+---
+## Ray Rules F: Algebraic Formulas
+<hr/>
+
+> For the geometric derivations of these formulae from earlier ray rules, see [Chapter 2 Section 2.4 of OpenStax University Physics Volume 3](https://openstax.org/books/university-physics-volume-3/pages/2-4-thin-lenses).
+
+.emph[F1) Lensmaker’s equation:] The focal length of a thin lens with spherical faces, based on its shape and index of refraction. (You won’t need it for this lab, but now you know it exists.
+    
+`$$
+  \frac{1}{f} = \left( \frac{n_\text{lens}}{n_\text{exterior}} - 1 \right) \left( \frac{1}{R_\text{face 1}}- \frac{1}{R_\text{face 2}} \right)
+  $$`
+  
+  - Note that the amount of refraction by a lens depends on how its index of refraction compares to the index of refraction of the medium outside it. This means that a lens submerged in water or oil will behave differently than one in air or vacuum.
+
+<hr/>
+
+---
+## Ray Rules F (continued)
+<hr/>
+
+.emph[F2) Thin lens formula:] The the distance `\( d_\text{s} \)` between a source and the lens, the distance `\( d_\text{i} \)` between its image and the lens, and the lens’ focal length `\( f \)` are related by:
+    
+  `$$
+  \frac{1}{d_\text{s}} + \frac{1}{d_\text{i}} = \frac{1}{f}
+  $$`
+    
+- The signs are important!
+
+    - `\( d_\text{s} \gt 0 \)` unless the source (not image!) is *virtual* (see below).
+
+    - `\( d_\text{i} \gt 0 \)` for a real image (on the downstream side of the lens), and `\( d_\text{i} \lt 0 \)` for a virtual image (on the upstream side).
+
+    - `\( f \gt 0 \)` for a converging lens, and `\( f \gt 0 \)` for a diverging lens.
+
+<hr/>
+
+---
+## Ray Rules F (continued)
+<hr/>
+
+.emph[F3) Magnification formula:] The size of the image (compared to the source) and its orientation are given by:
+    
+  `$$
+  m \equiv \frac{h_\text{i}}{h_\text{s}} = -\frac{d_\text{i}}{d_\text{s}}
+  $$`
+    
+  where `\( h_\text{s} \)` and `\( h_\text{i} \)` are the heights (perpendicular to the lens axis) of the source and image, respectively. If `\( m \gt 0 \)`, the image has the same orientation as the object; if `\( m \lt 0 \)`, it is inverted (flipped across the lens axis).
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph2[(the end)]
+
+
+
+
+<!-- END OF CONTENT -->
+    </textarea>
+    <script src="https://remarkjs.com/downloads/remark-latest.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS_HTML&delayStartupUntil=configured" type="text/javascript"></script>
+    <script>
+      var slideshow = remark.create({
+        countIncrementalSlides: false,
+        navigation: { scroll: false }
+      });
+
+      // Setup MathJax
+      MathJax.Hub.Config({
+          tex2jax: {
+          skipTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+          }
+      });
+      MathJax.Hub.Configured();
+
+    </script>
+  </body>
+</html>

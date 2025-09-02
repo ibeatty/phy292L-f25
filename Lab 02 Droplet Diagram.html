@@ -1,0 +1,536 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ray Tracing in a Spherical Droplet</title>
+    <style>
+        /* Basic CSS to make the canvas fill the screen and remove margins */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Prevents scrollbars */
+            background-color: #0A1428; /* Match canvas background */
+            font-family: sans-serif;
+            color: #ccc;
+        }
+        canvas {
+            display: block;
+        }
+        .info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+    <!-- Import the p5.js library from a CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+</head>
+<body>
+    <script>
+
+/*
+Ray tracing through a circular droplet (2D cross-section)
+- Geometry: physical (Snell + specular reflection), robust two-sided refraction
+- Intensities: pedagogical, step-dimming (edit the four knobs below)
+- Aesthetics: dark theme, borderless translucent droplet, yellow primary incoming ray,
+              dashed gray centerline + dashed "would-have-continued" incoming ray
+- UI: controls row (Rays, Primary width, Dispersion) at top-left.
+      Rays are evenly spaced between TWO draggable boundary rays: yellow primary
+      and cyan boundary (starts on centerline). Drag either handle; spacing updates.
+- Extras: grab handles at left margin; dispersion toggle (RGB); drag inside to move
+          the sphere; drag near rim to resize; cursor changes for hover states.
+
+Drag the yellow (primary) or cyan (boundary) incoming line vertically to set the range.
+Two full internal reflections are traced; the third is a short stub.
+If a ray's |impact| >= R, it still draws straight across (miss case), so it never
+"disappears" when out of range.
+*/
+
+let cx, cy, R;
+let impactA;              // primary (yellow) draggable impact
+let impactB;              // secondary boundary (cyan) draggable impact (starts at 0)
+let draggingPrimary = false;
+let draggingBoundary = false;
+let incomingRayWidth = 2;
+
+// Sphere drag/resize state
+let draggingCenter = false;
+let resizingSphere = false;
+let dragOffsetX = 0, dragOffsetY = 0;
+const edgeGrabTol = 10;           // px tolerance to grab the rim for resizing
+const minR = 20;                  // minimum radius
+
+// Controls row (DOM)
+let controlDiv;
+let numRaysSlider, dispersionCheckbox;
+let numRays = 1;
+let dispersionEnabled = false;
+let maxRays = 200; // upper bound for number-of-rays slider
+
+// Refractive indices (for directions only)
+const nAir = 1.0;
+let nSphere = 1.333;      // base index (interpreted as "green")
+// Simple dispersion offsets relative to nSphere (approximate, good for pedagogy)
+const DISP = {
+  R: { dn: -0.003, col: () => color(255, 120, 120) },  // red slightly lower n
+  G: { dn:  0.000, col: () => color(130, 255, 160) },  // green = base n
+  B: { dn:  0.004, col: () => color(120, 170, 255) },  // blue slightly higher n
+};
+
+// === Pedagogical intensity knobs (edit these) ===
+const entryTransmit      = 0.90; // air -> sphere refracted beam (inside)
+const entryReflect       = 0.35; // air -> air reflected beam at entry (outside)
+const internalReflectK   = 0.70; // multiply interior intensity each internal reflection
+const exitTransmitK      = 0.75; // multiply interior intensity when drawing each outgoing ray
+
+// Stroke/visibility
+const intensityCutoff = 0.004;   // draw everything above this
+const pickTolerance = 12;        // px proximity for line picking
+const handleRadius = 7;          // px radius for grab handles
+const handleX = 36;              // x-position for grab handles
+
+function setup() {
+  createCanvas(1200, 900);
+  pixelDensity(2);
+  cx = width * 0.45;     // leave room on the right to see outgoing rays
+  cy = height * 0.5;
+  R  = min(width, height) * 0.32;
+  impactA = -0.35 * R;    // start a bit above center (negative is above since y down)
+  impactB = 0;            // boundary starts on centerline
+  strokeCap(ROUND);
+  strokeJoin(ROUND);
+
+  // ---- Controls row (flex) ----
+  controlDiv = createDiv('');
+  controlDiv.style('display', 'flex');
+  controlDiv.style('gap', '12px');
+  controlDiv.style('align-items', 'center');
+  controlDiv.style('color', 'rgb(225,235,245)');
+  controlDiv.style('font-family', 'sans-serif');
+  controlDiv.style('font-size', '12px');
+  controlDiv.position(12, 10);
+
+  // Number of rays
+  const raysLabel = createSpan('Rays: '); raysLabel.parent(controlDiv);
+  numRaysSlider = createSlider(1, maxRays, 1, 1); numRaysSlider.parent(controlDiv);
+  numRaysSlider.style('width', '500px');
+
+  // Dispersion
+  dispersionCheckbox = createCheckbox(' Dispersion', false);
+  dispersionCheckbox.parent(controlDiv);
+}
+
+function draw() {
+  // Update controls
+  numRays = numRaysSlider ? int(numRaysSlider.value()) : 1;
+  dispersionEnabled = dispersionCheckbox ? dispersionCheckbox.checked() : false;
+
+  // Background
+  background(10, 20, 40);
+
+  // Droplet: borderless, translucent
+  noStroke();
+  fill(200, 220, 255, 30);
+  circle(cx, cy, 2 * R);
+
+  // Centerline: dashed gray
+  drawDashedLine(0, cy, width, cy, 10, 8, color(180, 180, 190, 140), incomingRayWidth * 0.35);
+
+  drawAllRays();
+  drawHandles();
+
+  // Subtle outline while resizing
+  if (resizingSphere) {
+    push();
+    noFill();
+    stroke(240, 245, 255, 140);
+    strokeWeight(2);
+    circle(cx, cy, 2 * R);
+    pop();
+  }
+
+  // Update cursor based on hover/drag state
+  updateCursor();
+
+  drawHUD();
+}
+
+function drawAllRays() {
+  // Impacts uniformly spaced between impactB and impactA (inclusive)
+  const impacts = getImpactList(impactA, impactB, numRays);
+
+  // Draw non-primary rays first so primary is on top
+  for (const imp of impacts) {
+    const isPrimary = (imp === impactA);
+    const isBoundary = (imp === impactB);
+    if (!isPrimary) drawRaysForImpact(imp, isPrimary, isBoundary);
+  }
+  // Primary last
+  drawRaysForImpact(impactA, true, impactA === impactB);
+}
+
+function getImpactList(a, b, count) {
+  if (count <= 1) return [a];
+  const arr = [];
+  for (let i = 0; i < count; i++) {
+    const t = (count === 1) ? 1 : i / (count - 1); // 0..1
+    arr.push(b + t * (a - b)); // spans b .. a
+  }
+  return arr;
+}
+
+function drawRaysForImpact(localImpact, isPrimary, isBoundary) {
+  const I0 = 1.0; // incoming intensity
+  const yIncoming = cy + localImpact;
+  const xLeft = -200;
+  const dIn = createVector(1, 0); // to the right
+  const pIn0 = createVector(xLeft, yIncoming);
+
+  // Color scheme: primary incoming is yellow; boundary incoming is cyan; others pale
+  const incomingCol = color(255, 255, 255);
+  // const incomingCol = isPrimary
+  //   ? color(255, 230, 80)
+  //   : (isBoundary ? color(100, 240, 255) : color(240, 245, 255, 220));
+
+  // --- MISS GUARD: check BEFORE any sqrt ---
+  const rad2 = R * R - localImpact * localImpact;
+  if (rad2 <= 0) {
+    // Draw a full-width horizontal beam so it never "vanishes"
+    const pL = createVector(0, yIncoming);
+    const pR = createVector(width, yIncoming);
+    if (isPrimary) {
+      drawSegmentColorFixedWidth(pL, pR, incomingCol, incomingRayWidth);
+    } else {
+      drawSegmentColor(pL, pR, I0, incomingCol);
+    }
+    return;
+  }
+
+  // Entry point (horizontal incoming ray)
+  const xEntry = cx - sqrt(rad2);
+  const pEntry = createVector(xEntry, yIncoming);
+
+  // Incoming segment (left to entry point)
+  if (isPrimary) {
+    drawSegmentColorFixedWidth(pIn0, pEntry, incomingCol, incomingRayWidth);
+  } else {
+    drawSegmentColor(pIn0, pEntry, I0, incomingCol);
+  }
+
+  // Dashed "would have continued" incoming ray (primary only for clarity)
+  if (isPrimary) {
+    const pDashEnd = createVector(width, yIncoming);
+    drawDashedLine(pEntry.x, pEntry.y, pDashEnd.x, pDashEnd.y, 10, 8, color(160, 160, 170, 160), incomingRayWidth);
+  }
+
+  // Split at entry (air -> sphere): reflect outward + refract inward
+  const nEntry = surfaceNormal(pEntry); // outward normal
+
+  // Reflected (outside, air) — keep monochrome for clarity
+  const dRefEntry = reflect(dIn, nEntry).normalize();
+  const IRefEntry = entryReflect * I0;
+  if (IRefEntry > intensityCutoff)
+    drawRayToCanvasWithColor(pEntry, dRefEntry, IRefEntry, color(240, 245, 255));
+
+  // Refracted (into sphere)
+  if (!dispersionEnabled) {
+    const dTrans = refract(dIn, nEntry, nAir, nSphere);
+    if (!dTrans) return;
+    const IInside0 = entryTransmit * I0;
+    if (IInside0 > intensityCutoff)
+      traceInsideColor(pEntry, dTrans.normalize(), IInside0, 1, nSphere, color(240, 245, 255));
+  } else {
+    // Trace three wavelengths with slightly different indices and colors
+    const channels = [DISP.R, DISP.G, DISP.B];
+    for (const ch of channels) {
+      const nDrop = nSphere + ch.dn;
+      const col = ch.col();
+      const dTrans = refract(dIn, nEntry, nAir, nDrop);
+      if (!dTrans) continue;
+      const IInside0 = entryTransmit * I0;
+      if (IInside0 > intensityCutoff)
+        traceInsideColor(pEntry, dTrans.normalize(), IInside0, 1, nDrop, col);
+    }
+  }
+}
+
+// Trace a ray inside the sphere for a given droplet index and drawing color
+function traceInsideColor(pStart, dStart, Iin, bounceCount, nDrop, col) {
+  if (Iin <= intensityCutoff || bounceCount > 3) return;
+
+  const pHit = rayCircleNextHit(pStart, dStart);
+  if (!pHit) return;
+
+  // Interior segment to boundary
+  drawSegmentColor(pStart, pHit, Iin, col);
+
+  const n = surfaceNormal(pHit); // outward normal
+
+  // Outgoing refracted ray (sphere -> air)
+  const dOut = refract(dStart, n, nDrop, nAir);
+  if (dOut) {
+    const Iout = Iin * exitTransmitK; // pedagogical: visible but dimmer each time
+    if (Iout > intensityCutoff)
+      drawRayToCanvasWithColor(pHit, dOut.normalize(), Iout, col);
+  }
+
+  // Internally reflected ray (stays in sphere) to continue
+  const dRefInside = reflect(dStart, n).normalize();
+  const Inext = Iin * internalReflectK; // pedagogical per-bounce decay
+  if (Inext <= intensityCutoff) return;
+
+  if (bounceCount < 3) {
+    traceInsideColor(pHit, dRefInside, Inext, bounceCount + 1, nDrop, col);
+  } else {
+    // third internal reflection: short stub
+    const stubLen = R * 0.35;
+    const pStub = p5.Vector.add(pHit, p5.Vector.mult(dRefInside, stubLen));
+    drawSegmentColor(pHit, pStub, Inext * 0.9, col);
+  }
+}
+
+/* ==================== Optics & Geometry ==================== */
+
+function surfaceNormal(p) {
+  const n = createVector(p.x - cx, p.y - cy);
+  return n.normalize();
+}
+
+function reflect(d, n) {
+  const dn = dot(d, n);
+  return p5.Vector.sub(d, p5.Vector.mult(n, 2 * dn));
+}
+
+// Refraction with explicit media: (etai = incident, etat = transmitted)
+// d, n unit; n is OUTWARD normal of the sphere. No index swapping here.
+function refract(d, n, etai, etat) {
+  // Face-forward normal so it opposes the incident ray
+  const N = (dot(d, n) < 0) ? n.copy() : p5.Vector.mult(n, -1);
+
+  // cos(theta_i) >= 0 with respect to N
+  const cosi = -constrain(dot(d, N), -1, 1);
+  const eta = etai / etat;
+  const sint2 = eta * eta * (1 - cosi * cosi);
+  if (sint2 > 1) return null; // TIR
+
+  const cost = sqrt(1 - sint2);
+  // t = η d + (η cosθi − cosθt) N
+  const t = p5.Vector.add(
+    p5.Vector.mult(d, eta),
+    p5.Vector.mult(N, eta * cosi - cost)
+  );
+  return t.normalize();
+}
+
+function dot(a, b) { return a.x * b.x + a.y * b.y; }
+
+function rayCircleNextHit(p, d) {
+  // Intersect p + t d with circle; return nearest t>eps
+  const m = createVector(p.x - cx, p.y - cy);
+  const b = 2 * dot(d, m);
+  const c = dot(m, m) - R * R;
+  const disc = b * b - 4 * c;
+  if (disc < 0) return null;
+  const sqrtDisc = sqrt(disc);
+  const t1 = (-b - sqrtDisc) / 2;
+  const t2 = (-b + sqrtDisc) / 2;
+  const eps = 1e-6;
+  const cands = [t1, t2].filter(tt => tt > eps);
+  if (cands.length === 0) return null;
+  const t = min(...cands);
+  return p5.Vector.add(p, p5.Vector.mult(d, t));
+}
+
+/* ==================== Drawing helpers ==================== */
+
+// Map intensity to stroke weight & alpha (light-on-dark)
+function styleForIntensity(I) {
+  const Icl = constrain(I, 0, 1);
+  const w = max(0.8, incomingRayWidth * Icl);     // linear — keeps dim rays visible
+  const a = max(60, 255 * Icl);             // minimum alpha so faint rays show
+  return { weight: w, alpha: a };
+}
+
+function drawSegment(p0, p1, I) {
+  drawSegmentColor(p0, p1, I, color(240, 245, 255)); // light gray/white
+}
+
+function drawSegmentColor(p0, p1, I, col) {
+  if (I <= intensityCutoff) return;
+  const { weight, alpha } = styleForIntensity(I);
+  push();
+  stroke(red(col), green(col), blue(col), alpha);
+  strokeWeight(weight);
+  line(p0.x, p0.y, p1.x, p1.y);
+  pop();
+}
+
+// Fixed-width segment (used for primary incoming ray aesthetics)
+function drawSegmentColorFixedWidth(p0, p1, col, fixedW) {
+  push();
+  stroke(red(col), green(col), blue(col), 255);
+  strokeWeight(max(1, fixedW));
+  line(p0.x, p0.y, p1.x, p1.y);
+  pop();
+}
+
+function drawRayToCanvasWithColor(pStart, d, I, colOverride) {
+  const pEnd = extendToCanvasEdge(pStart, d);
+  if (colOverride) {
+    drawSegmentColor(pStart, pEnd, I, colOverride);
+  } else {
+    drawSegment(pStart, pEnd, I);
+  }
+}
+
+function extendToCanvasEdge(p, d) {
+  const ts = [];
+  const eps = 1e-6;
+  if (abs(d.x) > eps) {
+    const tL = (0 - p.x) / d.x;
+    const tR = (width - p.x) / d.x;
+    if (tL > eps) ts.push(tL);
+    if (tR > eps) ts.push(tR);
+  }
+  if (abs(d.y) > eps) {
+    const tT = (0 - p.y) / d.y;
+    const tB = (height - p.y) / d.y;
+    if (tT > eps) ts.push(tT);
+    if (tB > eps) ts.push(tB);
+  }
+  const tMin = ts.length ? min(...ts) : 2000;
+  return p5.Vector.add(p, p5.Vector.mult(d, tMin));
+}
+
+function drawDashedLine(x1, y1, x2, y2, dash = 8, gap = 6, col = color(160), weight = 1) {
+  push();
+  stroke(col);
+  strokeWeight(weight);
+  drawingContext.setLineDash([dash, gap]);
+  line(x1, y1, x2, y2);
+  drawingContext.setLineDash([]);
+  pop();
+}
+
+function drawHandles() {
+  // Visual grab handles at the left margin
+  const yA = cy + impactA;
+  const yB = cy + impactB;
+  push();
+  noStroke();
+  fill(255, 230, 80); // yellow
+  circle(handleX, yA, handleRadius * 2);
+  fill(100, 240, 255); // cyan
+  circle(handleX, yB, handleRadius * 2);
+  pop();
+}
+
+/* ==================== UI & Interaction ==================== */
+
+function updateCursor() {
+  const mx = mouseX, my = mouseY;
+  const yA = cy + impactA;
+  const yB = cy + impactB;
+  const overYellowHandle = dist(mx, my, handleX, yA) <= handleRadius + 3;
+  const overCyanHandle   = dist(mx, my, handleX, yB) <= handleRadius + 3;
+  const dC = dist(mx, my, cx, cy);
+
+  if (resizingSphere) { cursor('ns-resize'); return; }
+  if (draggingCenter)  { cursor('grabbing');  return; }
+
+  // Rim hover for resize
+  if (abs(dC - R) <= edgeGrabTol) { cursor('ns-resize'); return; }
+
+  // Inside sphere hover for drag
+  if (dC < R - edgeGrabTol) { cursor('grab'); return; }
+
+  // Handles
+  if (overYellowHandle || overCyanHandle) { cursor('grab'); return; }
+
+  // Near incoming ray segments on the left side
+  const xLeft = -200;
+  let xRightA = (abs(impactA) < R) ? (cx - sqrt(R*R - impactA*impactA)) : width;
+  if (mx >= xLeft && mx <= xRightA && abs(my - yA) <= pickTolerance) { cursor('grab'); return; }
+  let xRightB = (abs(impactB) < R) ? (cx - sqrt(R*R - impactB*impactB)) : width;
+  if (mx >= xLeft && mx <= xRightB && abs(my - yB) <= pickTolerance) { cursor('grab'); return; }
+
+  cursor('default');
+}
+
+function drawHUD() {
+  noStroke();
+  fill(230, 235, 245, 180);
+  textAlign(LEFT, TOP);
+  textSize(13);
+  const missA = (abs(impactA) >= R) ? " (misses)" : "";
+  const missB = (abs(impactB) >= R) ? " (misses)" : "";
+  const aStr = `${formatImpactR(impactA)}${missA}`;
+  const bStr = `${formatImpactR(impactB)}${missB}`;
+  const hud = `Drag inside the sphere to move; drag near the rim to resize.
+`
+            + `n_sphere(base) = ${nSphere.toFixed(3)}   Rays = ${numRays}   Dispersion = ${dispersionEnabled ? 'on' : 'off'}
+`
+            + `Primary A = ${aStr}   Boundary B = ${bStr}`;
+  text(hud, 14, 44); // push down so it doesn't overlap the control row
+}
+
+function formatImpactR(imp) {
+  if (!isFinite(R) || R === 0) return `${imp.toFixed(1)} px`;
+  return `${(imp / R).toFixed(2)} R`;
+}
+
+function mousePressed() {
+  const mx = mouseX, my = mouseY;
+
+  // 1) Prefer grab handles if close
+  const yA = cy + impactA;
+  const yB = cy + impactB;
+  if (dist(mx, my, handleX, yA) <= handleRadius + 3) { draggingPrimary = true; return; }
+  if (dist(mx, my, handleX, yB) <= handleRadius + 3) { draggingBoundary = true; return; }
+
+  // 2) Sphere interactions: resize if near rim, else drag center if inside
+  const dC = dist(mx, my, cx, cy);
+  if (abs(dC - R) <= edgeGrabTol) { resizingSphere = true; cursor('ns-resize'); return; }
+  if (dC < R - edgeGrabTol) { draggingCenter = true; dragOffsetX = mx - cx; dragOffsetY = my - cy; cursor('grabbing'); return; }
+
+  // 3) Fallback: click near either incoming ray segment on the left side
+  const xLeft = -200;
+  let xRightA = (abs(impactA) < R) ? (cx - sqrt(R*R - impactA*impactA)) : width;
+  if (mx >= xLeft && mx <= xRightA && abs(my - yA) <= pickTolerance) { draggingPrimary = true; return; }
+
+  let xRightB = (abs(impactB) < R) ? (cx - sqrt(R*R - impactB*impactB)) : width;
+  if (mx >= xLeft && mx <= xRightB && abs(my - yB) <= pickTolerance) { draggingBoundary = true; return; }
+}
+
+function mouseDragged() {
+  if (draggingPrimary) impactA = mouseY - cy;
+  if (draggingBoundary) impactB = mouseY - cy;
+
+  if (draggingCenter) {
+    cx = mouseX - dragOffsetX;
+    cy = mouseY - dragOffsetY;
+  }
+
+  if (resizingSphere) {
+    const dC = dist(mouseX, mouseY, cx, cy);
+    const maxR = 0.49 * min(width, height); // prevent absurdly large radii
+    R = constrain(dC, minR, maxR);
+  }
+}
+
+function mouseReleased() {
+  draggingPrimary = false;
+  draggingBoundary = false;
+  draggingCenter = false;
+  resizingSphere = false;
+  updateCursor();
+}
+
+</script>
+</body>
+</html>

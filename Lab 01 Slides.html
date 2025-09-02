@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>PHY 292L F'25 Lab 01</title>
+    <meta charset="utf-8">
+    <style>
+      @import url(https://fonts.googleapis.com/css?family=Yanone+Kaffeesatz);
+      @import url(https://fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic);
+      @import url(https://fonts.googleapis.com/css?family=Ubuntu+Mono:400,700,400italic);
+
+      body { font-family: 'Avenir Next'; }
+      h1, h2, h3 {
+        font-family: 'Yanone Kaffeesatz';
+        font-weight: normal;
+      }
+      h2, h3, h4 {
+        margin-bottom: 0px;
+      }
+      blockquote {
+        border-style: none none none solid;
+        border-width: 6px;
+        border-color: #999999;
+        padding-left: 12px;
+        margin-left: 12px;
+      }
+      .remark-code, .remark-inline-code { font-family: 'Ubuntu Mono'; }
+
+      /* cribbed from remarkjs.com demo for dark theme */
+      .inverse {
+        background: #000000;
+        /* background: #272822; */
+        color: #f3f3f3;
+        text-shadow: 0 0 20px #333;
+      }
+      .inverse h1, .inverse h2 {
+        color: #f3f3f3;
+        line-height: 0.8em;
+      }
+
+      /* li {
+        margin-bottom: 0px;
+        margin-top: 0px;
+      } */
+
+      li li {
+        margin-bottom: 3px;
+        margin-top: 0px;
+      }
+
+      .emph {
+        color: #ffcc00;
+        font-weight: bold;
+      }
+      .emph2 {
+        color: #ff0000;
+        font-weight: bold;
+      }
+      .img-white-background {
+        background-color: #FFFFFF;
+        padding: 10px;
+        border-radius: 5px;
+      }
+
+    </style>
+  </head>
+  <body>
+    <textarea id="source">
+
+class: inverse
+layout: true
+---
+class: center, middle
+
+<hr />
+
+# Unit 1: Light & Seeing
+
+## .emph[Lab 01: Rays, Reflection & Refraction]
+
+Wed Aug 20 + Thu Aug 21
+
+<hr />
+
+---
+## Lab Topics
+<hr/>
+
+- Unit 1: Light & Seeing
+  - Lab 01: Rays, Reflection & Refraction
+  - Lab 02: Lenses & Illusions
+  - Lab 03: Vision & Optical Instruments
+
+- Unit 2: Waves & Sound
+  - Lab 04: Traveling Waves & Interference
+  - Lab 05: Standing Waves & Resonance
+  - Lab 06 (tentative): Acoustics
+
+- Unit 3: Fluids
+  - Lab 07: Hydrostatics
+  - Lab 08: Hydrodynamics
+
+<hr/>
+
+---
+## Lab Topics (cont'd.)
+<hr/>
+
+- Unit 4: Electricity
+  - Lab 09: Current, Voltage & Resistance
+  - Lab 10: Electrical Energy
+  - Lab 11: Varying Currents and Capacitance
+  - Lab 12: Inductance and Power Transmission
+
+- Unit 5: Using Electricity
+  - Lab 13: Generators and Motors
+  - Lab 14: Electromagnetic Radiation & Signal Transmission
+
+<hr/>
+
+---
+## Questions…
+
+<hr/>
+
+- What exactly *is* this thing we call ".emph[physics]"?
+
+--
+
+- What does it mean to ".emph[understand]" something?
+
+--
+
+- What is a ".emph[model]" in physics?
+
+<hr/>
+
+---
+## Many models of light
+<hr />
+
+- 5th century BCE → 16th CE: light as .emph[rays] (Euclid, Ptolemy, Johannes Kepler, Willebrord Snell)
+
+--
+
+- 17th century: light as .emph[vibrations of “pressure”] traveling through a medium called the *plenum*, analogous to sound (René Descartes, Christiaan Huygens)
+
+--
+
+- 18th century: light as finite-speed, momentum-carrying .emph[particles] called *corpuscles* (Isaac Newton)
+
+--
+
+- 19th century: light as .emph[electromagnetic waves] (James Clerk Maxwell)
+
+--
+
+- 20th century: light as .emph[photons] with *wave-particle duality* (Albert Einstein)
+
+--
+
+- later 20th century: *quantum electrodynamics* — light as .emph[excitations of a “quantized field”] (Richard Feynman)
+
+<hr />
+
+---
+## Many models of light
+<hr />
+
+- .emph2[5th century BCE → 16th CE: light as .emph[rays] (Euclid, Ptolemy, Johannes Kepler, Willebrord Snell)]
+
+- 17th century: light as .emph[vibrations of “pressure”] traveling through a medium called the *plenum*, analogous to sound (René Descartes, Christiaan Huygens)
+
+- 18th century: light as finite-speed, momentum-carrying .emph[particles] called *corpuscles* (Isaac Newton)
+
+- 19th century: light as .emph[electromagnetic waves] (James Clerk Maxwell)
+
+- 20th century: light as .emph[photons] with *wave-particle duality* (Albert Einstein)
+
+- later 20th century: *quantum electrodynamics* — light as .emph[excitations of a “quantized field”] (Richard Feynman)
+
+<hr />
+
+---
+class: center, middle
+
+## .emph2[demo: seeing]
+
+---
+## Ray Rules A: Light as Rays
+<hr/>
+
+--
+
+**A1) Rays:** We can represent light as ***rays*** that travel in straight lines* through vacuum, air, or transparent materials.
+
+--
+
+**A2) Sources:** Every point on a luminous or illuminated object (called a *source*) sends out an infinite* number of rays, traveling in all directions.
+
+--
+
+**A3) Seeing:** We “see” a source point when rays originating from it pass through the pupil(s) of our eye(s).
+
+--
+
+  - At any moment, the entire visual scene we perceive is a mental construction from all the calculated image points of all the source points sending rays to our eyes.
+
+<hr/>
+
+---
+class: middle, center
+
+<img src="Lab%2001%20Slide%20Images/solar_sail_ikaros.jpg" height="600" />
+
+---
+## Ray Rules A (continued)
+<hr/>
+
+--
+
+**A4) Energy:** Rays carry **energy and momentum** that they transfer to whatever absorbs them.
+
+--
+
+**A5) Speed:** All light rays travel through vacuum at a **constant, universal speed** of precisely 299,792,458 m/s (very nearly $3 \times 10^8$ m/s). 
+
+--
+
+**A6) Slowing:** Light travels more slowly through transparent matter, with the speed depending upon the density and composition of the medium: About 0.01% slower through air, 25% slower through pure water, and 33% slower through “crown glass”.
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph[exploration 1:<br/><br/>color]
+
+---
+## Ray Rules A (continued)
+<hr/>
+
+--
+
+**A7) Color:** Rays have a property called *wavelength** that determines what color the light will appear appear to us.
+
+  - Light that appears “white” is a mix of multiple colors of light.
+
+  - Combining different amounts of various colors of light produce different apparent colors of the combined results.
+
+  - Some “wavelengths” of light are not detectable at all by our eyes.
+
+<hr/>
+
+---
+class: middle, center
+
+<img src="Lab%2001%20Slide%20Images/illuminated_apple.jpg" height="600" />
+
+---
+class: middle, center
+
+<img src="Lab%2001%20Slide%20Images/transparent_sheet.jpg" height="600" />
+
+---
+## Ray Rules B: Interaction of Rays with Matter
+<hr/>
+
+--
+
+**B1) Opacity:** Materials can be *opaque*, meaning that light rays do not pass through it; *transparent*, meaning that light rays pass through them; or *translucent*, meaning that they allow some rays to proceed (as a transparent material would) and absorb or scatter others (as an opaque material would).
+
+  - As light travels farther and farther through a translucent material, more gets absorbed or scattered and less continues.
+  
+  - A sufficiently thick piece of translucent material is effectively opaque, and a sufficiently thin piece is effectively transparent.
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph2[demo: surfaces]
+
+---
+## Ray Rules B (continued)
+<hr/>
+
+--
+
+**B2) Striking a surface:** When a ray strikes an opaque surface, one of three things can happen: it can be *absorbed*, *scattered*, or *reflected*. How likely each of these three outcomes is depends upon the properties of the object’s surface.
+
+--
+
+**B3) Absorption:** When a ray is *absorbed*, it disappears, and its energy is transferred to the object.
+
+  - Surfaces that absorb a larger fraction of rays striking them appear *darker*.
+
+--
+
+**B4) Scattering:** When a ray is *scattered*, it bounces off in a random direction. This has the effect of causing the scattering object to act like an illuminated source.
+
+  - Surfaces that appear *colored* are more likely to scatter some colors of light than others.
+
+<hr/>
+
+---
+class: center, middle
+
+## .emph2[demo: fluorescence]
+
+---
+## Ray Rules B (continued)
+<hr/>
+
+--
+
+**B5) Fluorescence:** Scattering is actually the absorption and re-emission of rays. Some materials can absorb rays of one wavelength and emit the energy as rays of one or more other wavelengths, which has the effect of changing the color of scattered light.
+
+--
+
+  - Some materials even hold the energy and gradually release it in the new color(s) over time, causing “glow in the dark” behavior.
+
+<hr/>
+
+---
+class: middle, center
+
+<img src="Lab%2001%20Slide%20Images/illuminated_apple.jpg" height="600" />
+
+---
+class: center, middle
+
+## .emph2[demo: reflection]
+
+---
+## Ray Rules B (continued)
+<hr/>
+
+--
+
+**B6) Reflection:** When a ray is *reflected*, it obeys the *law of reflection*: It bounces away at the same angle as it arrived at, on the opposite side of a line normal (perpendicular) to the surface at the point of incidence.
+
+--
+
+  - Objects that reflect a large fraction of the rays striking them appear *shiny*. A surface that reflects nearly all rays is a *mirror*.
+
+<hr />
+
+---
+class: center, middle
+
+## .emph2[demo: the corner reflector]
+
+--
+<br/>
+
+## .emph[exploration 2:<br/><br/>the corner reflector]
+
+---
+class: middle, center
+
+<img src="Lab%2001%20Slide%20Images/aquarium_with_mug.jpg" width="100%" />
+
+---
+class: center, middle
+
+## .emph[exploration 3:<br/><br/>refraction]
+
+---
+## Ray Rules B (continued)
+<hr/>
+
+--
+
+**B7. Refraction:** When a ray crosses an interface from one transparent medium to a different one, it can either reflect (as from a shiny opaque surface) or *refract*, meaning that it continues into the new medium with an altered direction.
+
+--
+
+  - The incoming and outgoing directions are related by *Snell’s law of refraction*,
+  
+    `$$ n_1 \sin(\theta_1) = n_2 \sin(\theta_2) $$`
+
+  where `\( n_1 \)` and `\( n_2 \)` are properties of the two media called “indices of refraction”, and angles are measured relative to a line normal to the interface.
+
+--
+
+  - The speed of light through a transparent material is related to its index of refraction `\( n \)` (in Snell’s law) by `\( n = v_\text{vacuum} / v_\text{material} \)`.
+
+--
+
+  - The index of refraction is 1 for vacuum, and a hair larger than 1 for air.
+
+<hr />
+
+---
+class: center, middle
+
+## .emph[exploration 4:<br/><br/>refraction, reversed]
+
+---
+## Ray Rules B (continued)
+<hr/>
+
+Snell's law (rule B7, repeated from before):
+
+`$$ n_1 \sin(\theta_1) = n_2 \sin(\theta_2) $$`
+
+--
+
+`$$ \Rightarrow  \sin(\theta_2) = \frac{n_1}{n_2} \sin(\theta_1) $$`
+
+--
+
+**B8) Total internal reflection:** When a ray travels from one transparent medium into another that has a lower index of refraction, Snell’s law will have no solutions for sufficiently large angles of incidence (i.e., far from perpendicular). Rays arriving at these angles will not refract at all, but must reflect, a phenomenon called *total internal reflection*.
+
+  - If `\( n_1 > n_2 \)`, the specific angle `\( \theta_1 \)` that makes `\( \theta_2 = 90^\circ \)` is called the *critical angle* for the interface. Total internal reflection will occur for any `\( \theta_1 \)` greater than this.
+
+<hr />
+
+---
+class: center, middle
+
+## .emph2[demo: message board]
+
+---
+class: middle, center
+
+<img src="Lab%2001%20Slide%20Images/fiber_optic_cable.webp" height="600" />
+
+---
+class: center, middle
+
+## .emph[exploration 5:<br/><br/>beam-splitting]
+
+---
+<img src="Lab%2001%20Slide%20Images/pentaprism.svg" height="600" />
+
+---
+class: middle, center
+
+<img src="Lab%2001%20Slide%20Images/roof_pentaprism.svg" height="600" />
+
+---
+class: center, middle
+
+## .emph[exploration 6:<br/><br/>dispersion]
+
+---
+class: middle, center
+
+<img src="Lab%2001%20Slide%20Images/prism.jpg" width="100%" />
+
+---
+## Ray Rules B (continued)
+<hr/>
+
+--
+
+**B9) Dispersion:** In some transparent materials, different wavelengths (colors) of light travel at slightly different speeds. This is called *dispersion*.
+
+  - This means that for materials in which the speed of light depends upon wavelength, different colors of light will refract different amounts, and white light will “split”.
+
+<hr />
+
+---
+class: middle, center
+
+<img src="Lab%2001%20Slide%20Images/rainbow_over_Colorado_river.jpg" width="100%" />
+
+
+<!-- END OF CONTENT -->
+    </textarea>
+    <script src="https://remarkjs.com/downloads/remark-latest.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS_HTML&delayStartupUntil=configured" type="text/javascript"></script>
+    <script>
+      var slideshow = remark.create({
+        countIncrementalSlides: false,
+        navigation: { scroll: false }
+      });
+
+      // Setup MathJax
+      MathJax.Hub.Config({
+          tex2jax: {
+          skipTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+          }
+      });
+      MathJax.Hub.Configured();
+
+    </script>
+  </body>
+</html>
